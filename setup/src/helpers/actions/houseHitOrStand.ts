@@ -1,18 +1,20 @@
-import { SuiClient, SuiEvent } from "@mysten/sui/client";
+import type { SuiClientTypes } from "@mysten/sui/client";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { formatAddress } from "@mysten/sui/utils";
 import { Transaction } from "@mysten/sui/transactions";
 import { getGameObject } from "../getObject/getGameObject";
 import { getKeypair } from "../keypair/getKeyPair";
 import { ADMIN_SECRET_KEY, PACKAGE_ADDRESS } from "../../config";
 import { getHitOrStandRequestForGameAndSum } from "../getObject/getHitOrStandRequestForGameAndSum";
+import { executeTransaction } from "../general/executeTransaction";
 
 interface HouseHitOrStandProps {
   gameId: string;
   move: "hit" | "stand";
-  suiClient: SuiClient;
+  suiClient: SuiGrpcClient;
   houseDataId: string;
   requestObjectId?: string;
-  onHitSuccess?: (event: SuiEvent) => void;
+  onHitSuccess?: (event: SuiClientTypes.Event) => void;
   onStandSuccess?: (gameId: string) => void;
 }
 
@@ -61,27 +63,16 @@ export const houseHitOrStand = async ({
       ],
     });
 
-    const txResp = await suiClient.signAndExecuteTransaction({
+    const txResp = await executeTransaction({
+      suiClient,
       signer: adminKeypair,
       transaction: tx,
-      requestType: "WaitForLocalExecution",
-      options: {
-        showObjectChanges: true,
-        showEffects: true,
-        showEvents: true,
-      },
     });
 
-    const status = txResp?.effects?.status.status;
-    console.log({ status });
-    if (status !== "success") {
-      throw new Error("Transaction failed");
-    }
-
     if (move === "hit") {
-      const event = txResp.events?.find(
-        ({ type }) =>
-          type ===
+      const event = txResp.events.find(
+        ({ eventType }) =>
+          eventType ===
           `${PACKAGE_ADDRESS}::single_player_blackjack::HitDoneEvent`
       );
       if (onHitSuccess && event) {

@@ -1,15 +1,16 @@
-import { SuiClient } from "@mysten/sui/client";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { formatAddress } from "@mysten/sui/utils";
 import { Transaction } from "@mysten/sui/transactions";
 import { getGameObject } from "../helpers/getGameObject";
 import { sponsorAndSignTransaction } from "../utils/sponsorAndSignTransaction";
 import { enokiClient } from "@/app/api/EnokiClient";
 import { hit, stand } from "@/__generated__/blackjack/single_player_blackjack";
+import { getSuccessfulTransaction } from "@/helpers/getSuccessfulTransaction";
 
 interface HouseHitOrStandProps {
   gameId: string;
   move: "hit" | "stand";
-  suiClient: SuiClient;
+  suiClient: SuiGrpcClient;
   houseDataId: string;
   requestObjectId: string;
 }
@@ -62,24 +63,9 @@ export const houseHitOrStand = async ({
       signature: signedTransaction.signature,
       digest: sponsoredTransaction.digest,
     });
-    return suiClient
-      .waitForTransaction({
-        digest: result.digest,
-        options: {
-          showObjectChanges: true,
-          showEffects: true,
-          showEvents: true,
-        },
-      })
-    .then((resp) => {
-      const status = resp?.effects?.status.status;
-      console.log(`status: ${status}`);
-      if (status !== "success") {
-        throw new Error("Transaction failed");
-      }
-      return {
-        txDigest: resp.effects?.transactionDigest!,
-      };
-    });
+    const transaction = getSuccessfulTransaction(
+      await suiClient.waitForTransaction({ digest: result.digest })
+    );
+    return { txDigest: transaction.digest };
   });
 };

@@ -1,16 +1,17 @@
-import { SuiClient } from "@mysten/sui/client";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
 import { getKeypair } from "../keypair/getKeyPair";
 import { generateCards } from "../cards/generateCards";
 import { getGameObject } from "../getObject/getGameObject";
 import { getPlayerHand } from "../cards/getPlayerHand";
+import { executeTransaction } from "../general/executeTransaction";
 import {
   PACKAGE_ADDRESS,
   ADMIN_SECRET_KEY,
 } from "../../config";
 
 interface DoInitialDealProps {
-  suiClient: SuiClient;
+  suiClient: SuiGrpcClient;
   gameId: string;
   houseDataId: string;
   onSuccess?: (gameId: string) => void;
@@ -39,20 +40,11 @@ export const doInitialDeal = async ({
   });
 
   try {
-    const res = await suiClient.signAndExecuteTransaction({
+    await executeTransaction({
+      suiClient,
       signer: adminKeypair,
       transaction: tx,
-      requestType: "WaitForLocalExecution",
-      options: {
-        showObjectChanges: true,
-        showEffects: true,
-      },
     });
-
-    const status = res?.effects?.status.status;
-    if (status !== "success") {
-      throw new Error("Transaction failed");
-    }
 
     const { player_cards: playerCards } = await getGameObject({
       suiClient,

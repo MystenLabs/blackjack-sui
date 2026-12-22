@@ -98,7 +98,7 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [PoC Template
 ### Integration with Sui
 
 - In the Template PoC, we use the Wallet extensions of the browsers to sign the transactions
-- The signing and the execution of the transacions are happening in separate steps, in order to be able to explicitly specify the url of the full node in the `executeSignedTransactionBlock` of the custom `useSui` (app/src/hooks/useSui.ts) hook
+- The app reads from the network with one `SuiGrpcClient` (app/src/helpers/suiClient.ts). The browser and the API routes use the same client.
 - A simple example of creating, signing, and executing a `TransactionBlock` from the UI is developed in the `useTransferSUI` (app/src/hooks/useTransferSUI.ts) custom hook, which is used in the `TransferSUIForm` (app/src/components/transferSUI/TransferSUIForm.tsx) component
 
 ### Local development with Vercel KV

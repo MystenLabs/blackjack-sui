@@ -1,4 +1,4 @@
-import {useCurrentAccount} from "@mysten/dapp-kit";
+import {useCurrentAccount} from "@mysten/dapp-kit-react";
 
 export default function useConnectedAccount() {
 	const account = useCurrentAccount();

@@ -1,21 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import React, { useMemo } from "react";
+import React from "react";
 import { Button } from "../ui/button";
-import { useConnectWallet, useWallets } from "@mysten/dapp-kit";
-import { isEnokiWallet, EnokiWallet, AuthProvider } from "@mysten/enoki";
+import { useDAppKit, useWallets } from "@mysten/dapp-kit-react";
+import { isGoogleWallet } from "@mysten/enoki";
 
 export const SignInBanner = () => {
-  const { mutate: connect } = useConnectWallet();
-
-  const wallets = useWallets();
-  const enokiWallets = useMemo(() => wallets.filter(isEnokiWallet), [wallets])
-
-  const walletsByProvider = enokiWallets.reduce(
-      (map, wallet) => map.set(wallet.provider, wallet),
-      new Map<AuthProvider, EnokiWallet>()
-  );
-  const googleWallet = walletsByProvider.get('google');
+  const dAppKit = useDAppKit();
+  const googleWallet = useWallets().find(isGoogleWallet);
 
   console.log();
 
@@ -43,7 +35,12 @@ export const SignInBanner = () => {
 
           {googleWallet && (
             <Button
-              onClick={() => connect({ wallet: googleWallet })}
+              onClick={() =>
+                dAppKit
+                  .connectWallet({ wallet: googleWallet })
+                  // The promise rejects when the player closes the sign-in window.
+                  .catch((err) => console.log(err))
+              }
               className="w-[64px] h-[64px] bg-[inherit] rounded-[10px] border-[1px] border-[#CCCCCC] hover:bg-gray-100"
             >
               <Image

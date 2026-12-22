@@ -1,12 +1,13 @@
-import { SuiClient } from "@mysten/sui/client";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
 import { getGameObject } from "../helpers/getGameObject";
 import { sponsorAndSignTransaction } from "../utils/sponsorAndSignTransaction";
 import { enokiClient } from "@/app/api/EnokiClient";
 import { firstDeal } from "@/__generated__/blackjack/single_player_blackjack";
+import { getSuccessfulTransaction } from "@/helpers/getSuccessfulTransaction";
 
 interface DoInitialDealProps {
-  suiClient: SuiClient;
+  suiClient: SuiGrpcClient;
   gameId: string;
 }
 
@@ -39,20 +40,9 @@ export const doInitialDeal = async ({
         digest: sponsoredTransaction.digest,
       });
 
-      return suiClient
-        .waitForTransaction({
-          digest: result.digest,
-          options: {
-            showObjectChanges: true,
-            showEffects: true,
-          },
-        })
-        .then(async (res) => {
-          const status = res?.effects?.status.status;
-          if (status !== "success") {
-            throw new Error("Transaction failed");
-          }
-          return { txDigest: res.effects?.transactionDigest! };
-        });
+      const transaction = getSuccessfulTransaction(
+        await suiClient.waitForTransaction({ digest: result.digest })
+      );
+      return { txDigest: transaction.digest };
     });
 };

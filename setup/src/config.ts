@@ -1,6 +1,6 @@
 import { config } from "dotenv";
 
-config({});
+config({ quiet: true });
 export const SUI_NETWORK = process.env.SUI_NETWORK!;
 export const ADMIN_ADDRESS = process.env.ADMIN_ADDRESS!;
 export const ADMIN_SECRET_KEY = process.env.ADMIN_SECRET_KEY!;

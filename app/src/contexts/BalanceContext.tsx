@@ -3,7 +3,7 @@ import { ChildrenProps } from "@/types/ChildrenProps";
 import BigNumber from "bignumber.js";
 import { MIST_PER_SUI } from "@mysten/sui/utils";
 import { useSui } from "@/hooks/useSui";
-import {useCurrentAccount} from "@mysten/dapp-kit";
+import {useCurrentAccount} from "@mysten/dapp-kit-react";
 
 export const useBalance = () => {
   return useContext(BalanceContext);
@@ -39,7 +39,7 @@ export const BalanceProvider = ({ children }: ChildrenProps) => {
       .then((resp) => {
         setIsLoading(false);
         setBalance(
-          BigNumber(resp.totalBalance).dividedBy(
+          BigNumber(resp.balance.balance).dividedBy(
             BigNumber(Number(MIST_PER_SUI))
           )
         );

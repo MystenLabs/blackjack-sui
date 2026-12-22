@@ -1,7 +1,7 @@
-import { SuiClient } from "@mysten/sui/client";
+import { suiClient } from "../helpers/general/suiClient";
 import { createGameByPlayer } from "../helpers/actions/createGameByPlayer";
 import fs from "fs";
-import { BJ_PLAYER_SECRET_KEY, HOUSE_DATA_ID, SUI_NETWORK } from "../config";
+import { BJ_PLAYER_SECRET_KEY, HOUSE_DATA_ID } from "../config";
 
 if (!BJ_PLAYER_SECRET_KEY) {
   throw new Error("BJ_PLAYER_SECRET_KEY is not set in your .env file");
@@ -9,7 +9,7 @@ if (!BJ_PLAYER_SECRET_KEY) {
 
 const createGame = async () => {
   const gameId = await createGameByPlayer({
-    suiClient: new SuiClient({ url: SUI_NETWORK }),
+    suiClient,
     playerSecretKey: BJ_PLAYER_SECRET_KEY,
     houseDataId: HOUSE_DATA_ID,
   });

@@ -14,10 +14,10 @@ import { SuiExplorerLink } from "@/components/general/SuiExplorerLink";
 import BigNumber from "bignumber.js";
 import { SetupGame } from "@/components/home/SetupGame";
 import Link from "next/link";
-import {useCurrentWallet} from "@mysten/dapp-kit";
+import {useCurrentWallet} from "@mysten/dapp-kit-react";
 
 const HomePage = () => {
-  const { currentWallet } = useCurrentWallet();
+  const currentWallet = useCurrentWallet();
   const { balance } = useBalance();
   const {
     game,
@@ -116,7 +116,7 @@ const HomePage = () => {
                   Object on Sui Explorer:
                 </div>
                 <SuiExplorerLink
-                  objectId={game.id.id}
+                  objectId={game.id}
                   type="object"
                   className="!text-gray-300 text-sm"
                 />

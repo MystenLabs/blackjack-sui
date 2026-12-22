@@ -4,7 +4,7 @@ import { useSui } from "./useSui";
 import { getGameObject } from "@/utils/getGameObject";
 import { useCreateBlackjackGame } from "./useCreateBlackjackGame";
 import { useMakeMoveInBlackjackGame } from "./useMakeMoveInBlackjackGame";
-import {useCurrentAccount} from "@mysten/dapp-kit";
+import {useCurrentAccount} from "@mysten/dapp-kit-react";
 import { useBalance } from "@/contexts/BalanceContext";
 
 export const useBlackjackGame = () => {
@@ -70,7 +70,7 @@ export const useBlackjackGame = () => {
   };
 
   const handleMakeMoveAndRefresh = (move: "hit" | "stand") => {
-    handleHitOrStand({ move, game, gameId: game?.id.id! }).then((resp) => {
+    handleHitOrStand({ move, game, gameId: game?.id! }).then((resp) => {
       if (!resp) return;
       const { gameId, txDigest } = resp;
       reFetchGame(gameId, txDigest, true);
@@ -82,7 +82,7 @@ export const useBlackjackGame = () => {
     isLoading,
     isCreateGameLoading,
     isInitialDealLoading,
-    canCreateGame: !isLoading && !game?.id.id,
+    canCreateGame: !isLoading && !game?.id,
     handleCreateGame: handleCreateGameAndRefresh,
     isMoveLoading,
     handleHit: () => handleMakeMoveAndRefresh("hit"),

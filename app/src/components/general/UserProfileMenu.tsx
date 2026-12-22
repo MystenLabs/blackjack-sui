@@ -11,14 +11,14 @@ import {
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
 import { formatAddress } from "@mysten/sui/utils";
-import { LogOut } from "lucide-react";
+import { LogOut, User } from "lucide-react";
 import {jwtDecode, JwtPayload} from "jwt-decode";
 import Image from "next/image";
 import Link from "next/link";
 import { getSuiExplorerLink } from "@/helpers/getSuiExplorerLink";
 import { formatString } from "@/helpers/formatString";
 import useWalletSession from "@/hooks/useWalletSession";
-import { useCurrentAccount, useDisconnectWallet  } from "@mysten/dapp-kit";
+import { useCurrentAccount, useDAppKit } from "@mysten/dapp-kit-react";
 
 interface EnokiJwtPayload extends JwtPayload {
   picture?: string;
@@ -29,7 +29,7 @@ interface EnokiJwtPayload extends JwtPayload {
 
 export const UserProfileMenu = () => {
   const { jwt } = useWalletSession();
-  const { mutateAsync: disconnectWallet } = useDisconnectWallet()
+  const dAppKit = useDAppKit();
   const currentAccount = useCurrentAccount();
 
   const decodedJWT = useMemo(() => jwt ? jwtDecode<EnokiJwtPayload>(jwt) : null, [jwt]);
@@ -46,19 +46,22 @@ export const UserProfileMenu = () => {
 
   return (
     <DropdownMenu>
-      {!!decodedJWT?.picture && (
-        <DropdownMenuTrigger asChild>
-          <button>
+      {/* The trigger must always show. Without it, the user cannot log out. */}
+      <DropdownMenuTrigger asChild>
+        <button aria-label="Open the profile menu">
+          {decodedJWT?.picture ? (
             <Image
-              src={decodedJWT?.picture}
+              src={decodedJWT.picture}
               alt="profile"
               width={40}
               height={40}
               className="rounded-full pr-0"
             />
-          </button>
-        </DropdownMenuTrigger>
-      )}
+          ) : (
+            <User className="h-10 w-10 rounded-full bg-white p-2 text-black" />
+          )}
+        </button>
+      </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56">
         <DropdownMenuLabel>
           <div>
@@ -85,7 +88,7 @@ export const UserProfileMenu = () => {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuItem
-          onClick={() => disconnectWallet()}
+          onClick={() => dAppKit.disconnectWallet()}
           className="flex items-center justify-between w-full"
         >
           <div>Log out</div>
