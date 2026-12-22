@@ -1,11 +1,8 @@
-import { SuiClient } from "@mysten/sui/client";
+import { suiClient } from "../helpers/general/suiClient";
 import { getGameObject } from "../helpers/getObject/getGameObject";
-import { GAME_ID, SUI_NETWORK } from "../config";
+import { GAME_ID } from "../config";
 
 const getGame = async () => {
-  const suiClient = new SuiClient({
-    url: SUI_NETWORK,
-  });
   if (!GAME_ID) {
     throw new Error("GAME_ID is not set in your .env file");
   }

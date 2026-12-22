@@ -19,6 +19,8 @@ Defines the game object and provides methods to create and play a game. The over
 
 ## Quickstart
 
+Use Node.js 22 or later. The Sui TypeScript SDK does not run on earlier versions.
+
 1. cd into the setup/ directory: `cd setup/`
 2. install the npm dependencies with: `npm i`
 3. initialize your `environmental variables` based on the `Environment variables` section of the `setup/README.md` file

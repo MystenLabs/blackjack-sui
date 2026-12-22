@@ -1,9 +1,9 @@
-import { SuiClient } from "@mysten/sui/client";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { getKeypair } from "../keypair/getKeyPair";
 import { ADMIN_SECRET_KEY, PACKAGE_ADDRESS } from "../../config";
 
 interface GetIsHouseAdminCapBurntProps {
-  suiClient: SuiClient;
+  suiClient: SuiGrpcClient;
 }
 
 export const getIsHouseAdminCapBurnt = async ({
@@ -13,13 +13,11 @@ export const getIsHouseAdminCapBurnt = async ({
   const adminAddress = adminKeypair.getPublicKey().toSuiAddress();
 
   return suiClient
-    .getOwnedObjects({
+    .listOwnedObjects({
       owner: adminAddress,
-      filter: {
-        StructType: `${PACKAGE_ADDRESS}::single_player_blackjack::HouseAdminCap`,
-      },
+      type: `${PACKAGE_ADDRESS}::single_player_blackjack::HouseAdminCap`,
     })
     .then(async (resp) => {
-      return resp.data.length === 0;
+      return resp.objects.length === 0;
     });
 };

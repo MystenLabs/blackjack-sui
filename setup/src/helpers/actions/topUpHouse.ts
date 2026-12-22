@@ -1,12 +1,13 @@
-import { SuiClient } from "@mysten/sui/client";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
 import { PACKAGE_ADDRESS } from "../../config";
 import { getKeypair } from "../keypair/getKeyPair";
 import { MIST_PER_SUI } from "@mysten/sui/utils";
+import { executeTransaction } from "../general/executeTransaction";
 
 interface TopUpHouseDataProps {
   adminSecretKey: string;
-  suiClient: SuiClient;
+  suiClient: SuiGrpcClient;
   houseDataId: string;
 }
 
@@ -25,21 +26,12 @@ export const topUpHouseData = async ({
     arguments: [tx.object(houseDataId), coin],
   });
 
-  return suiClient
-    .signAndExecuteTransaction({
-      signer: getKeypair(adminSecretKey),
-      transaction: tx,
-      requestType: "WaitForLocalExecution",
-      options: {
-        showObjectChanges: true,
-        showEffects: true,
-      },
-    })
-    .then((resp) => {
-      const status = resp?.effects?.status.status;
-      if (status !== "success") {
-        throw new Error("HouseData not topped up");
-      }
+  return executeTransaction({
+    suiClient,
+    signer: getKeypair(adminSecretKey),
+    transaction: tx,
+  })
+    .then(() => {
       console.log("HouseData topped up successfully");
     })
     .catch((err) => {

@@ -1,8 +1,9 @@
-import { SuiClient } from "@mysten/sui/client";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
+import { suiClient } from "../general/suiClient";
 import { ScenarioState } from "../../types/ScenarioState";
 import { getGameObject } from "../getObject/getGameObject";
 import { ScenarioStep, UserScenarioStep } from "../../types/ScenarioStep";
-import { HOUSE_DATA_ID, SUI_NETWORK } from "../../config";
+import { HOUSE_DATA_ID } from "../../config";
 import { getIsHouseAdminCapBurnt } from "../getObject/getIsHouseAdminCapBurnt";
 import { initializeHouseData } from "../actions/initializeHouseData";
 import { createGameByPlayer } from "../actions/createGameByPlayer";
@@ -18,7 +19,7 @@ interface ScnearioConstructorProps {
 }
 
 export class Scenario {
-  private suiClient: SuiClient;
+  private suiClient: SuiGrpcClient;
   private playerSecretKey: string;
   private state: ScenarioState;
   private steps: ScenarioStep[];
@@ -102,9 +103,7 @@ export class Scenario {
 
   constructor({ steps, playerSecretKey }: ScnearioConstructorProps) {
     this.playerSecretKey = playerSecretKey;
-    this.suiClient = new SuiClient({
-      url: SUI_NETWORK,
-    });
+    this.suiClient = suiClient;
     this.state = {
       houseDataId: null,
       gameId: null,
@@ -119,8 +118,7 @@ export class Scenario {
       gameId: this.state.gameId!,
     });
     console.log("Current game object:");
-    const { user_randomness, ...rest } = game;
-    console.log(rest);
+    console.log(game);
     this.state.game = game;
   }
 

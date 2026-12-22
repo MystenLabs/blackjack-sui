@@ -1,4 +1,4 @@
-import { SuiClient } from "@mysten/sui/client";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
 import { getKeypair } from "../helpers/getKeyPair";
 import { enokiClient } from "@/app/api/EnokiClient";
@@ -7,7 +7,7 @@ import { toBase64 } from "@mysten/sui/utils";
 import getMoveTarget from "@/helpers/getMoveTarget";
 
 interface SponsorAndSignTransactionProps {
-  suiClient: SuiClient;
+  suiClient: SuiGrpcClient;
   tx: Transaction;
 }
 

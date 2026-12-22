@@ -1,12 +1,13 @@
-import { SuiClient, SuiObjectChangeCreated } from "@mysten/sui/client";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
 import { getKeypair } from "../keypair/getKeyPair";
-import { getUserRandomnessAsHexString } from "../bls/getUserRandomBytesAsHex";
+import { executeTransaction } from "../general/executeTransaction";
+import { getCreatedObjectId } from "../general/getCreatedObjectId";
 import { PACKAGE_ADDRESS } from "../../config";
 import { MIST_PER_SUI } from "@mysten/sui/utils";
 
 interface CreateGameByPlayerProps {
-  suiClient: SuiClient;
+  suiClient: SuiGrpcClient;
   playerSecretKey: string;
   houseDataId: string;
 }
@@ -31,31 +32,15 @@ export const createGameByPlayer = async ({
     ],
   });
 
-  return suiClient
-    .signAndExecuteTransaction({
-      signer: playerKeypair,
-      transaction: tx,
-      requestType: "WaitForLocalExecution",
-      options: {
-        showObjectChanges: true,
-        showEffects: true,
-      },
-    })
+  return executeTransaction({ suiClient, signer: playerKeypair, transaction: tx })
     .then((resp) => {
-      const status = resp?.effects?.status.status;
-      if (status !== "success") {
-        throw new Error("Game not created");
-      }
-      const createdObjects = resp.objectChanges?.filter(
-        ({ type }) => type === "created"
-      ) as SuiObjectChangeCreated[];
-      const createdGame = createdObjects.find(({ objectType }) =>
-        objectType.endsWith("single_player_blackjack::Game")
+      const objectId = getCreatedObjectId(
+        resp,
+        "single_player_blackjack::Game"
       );
-      if (!createdGame) {
+      if (!objectId) {
         throw new Error("Game not created");
       }
-      const { objectId } = createdGame;
       console.log("Created game id:", objectId);
       return objectId;
     })

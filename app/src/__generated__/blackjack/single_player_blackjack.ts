@@ -4,7 +4,6 @@
 import { MoveStruct, normalizeMoveArguments, type RawTransactionArgument } from '../utils/index.js';
 import { bcs } from '@mysten/sui/bcs';
 import { type Transaction } from '@mysten/sui/transactions';
-import * as object from './deps/sui/object.js';
 import * as balance_1 from './deps/sui/balance.js';
 const $moduleName = '@local-pkg/blackjack::single_player_blackjack';
 export const GameCreatedEvent = new MoveStruct({ name: `${$moduleName}::GameCreatedEvent`, fields: {
@@ -22,16 +21,16 @@ export const HitDoneEvent = new MoveStruct({ name: `${$moduleName}::HitDoneEvent
         player_cards: bcs.vector(bcs.u8())
     } });
 export const HouseAdminCap = new MoveStruct({ name: `${$moduleName}::HouseAdminCap`, fields: {
-        id: object.UID
+        id: bcs.Address
     } });
 export const HouseData = new MoveStruct({ name: `${$moduleName}::HouseData`, fields: {
-        id: object.UID,
+        id: bcs.Address,
         balance: balance_1.Balance,
         house: bcs.Address,
         public_key: bcs.vector(bcs.u8())
     } });
 export const Game = new MoveStruct({ name: `${$moduleName}::Game`, fields: {
-        id: object.UID,
+        id: bcs.Address,
         total_stake: balance_1.Balance,
         player: bcs.Address,
         player_cards: bcs.vector(bcs.u8()),
@@ -43,26 +42,26 @@ export const Game = new MoveStruct({ name: `${$moduleName}::Game`, fields: {
         used_cards: bcs.vector(bcs.u8())
     } });
 export const HitRequest = new MoveStruct({ name: `${$moduleName}::HitRequest`, fields: {
-        id: object.UID,
+        id: bcs.Address,
         game_id: bcs.Address,
         current_player_sum: bcs.u8()
     } });
 export const StandRequest = new MoveStruct({ name: `${$moduleName}::StandRequest`, fields: {
-        id: object.UID,
+        id: bcs.Address,
         game_id: bcs.Address,
         current_player_sum: bcs.u8()
     } });
 export interface InitializeHouseDataArguments {
     houseCap: RawTransactionArgument<string>;
     coin: RawTransactionArgument<string>;
-    publicKey: RawTransactionArgument<number[]>;
+    publicKey: RawTransactionArgument<Array<number>>;
 }
 export interface InitializeHouseDataOptions {
     package?: string;
     arguments: InitializeHouseDataArguments | [
         houseCap: RawTransactionArgument<string>,
         coin: RawTransactionArgument<string>,
-        publicKey: RawTransactionArgument<number[]>
+        publicKey: RawTransactionArgument<Array<number>>
     ];
 }
 /**
@@ -75,10 +74,10 @@ export interface InitializeHouseDataOptions {
 export function initializeHouseData(options: InitializeHouseDataOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::HouseAdminCap`,
-        '0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>',
+        null,
+        null,
         'vector<u8>'
-    ] satisfies string[];
+    ] satisfies (string | null)[];
     const parameterNames = ["houseCap", "coin", "publicKey"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -107,9 +106,9 @@ export interface TopUpOptions {
 export function topUp(options: TopUpOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::HouseData`,
-        '0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>'
-    ] satisfies string[];
+        null,
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["houseData", "coin"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -134,8 +133,8 @@ export interface WithdrawOptions {
 export function withdraw(options: WithdrawOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::HouseData`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["houseData"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -164,9 +163,9 @@ export interface PlaceBetAndCreateGameOptions {
 export function placeBetAndCreateGame(options: PlaceBetAndCreateGameOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        '0x0000000000000000000000000000000000000000000000000000000000000002::coin::Coin<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>',
-        `${packageAddress}::single_player_blackjack::HouseData`
-    ] satisfies string[];
+        null,
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["userBet", "houseData"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -194,9 +193,9 @@ export interface FirstDealOptions {
 export function firstDeal(options: FirstDealOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`,
-        '0x0000000000000000000000000000000000000000000000000000000000000002::random::Random'
-    ] satisfies string[];
+        null,
+        '0x2::random::Random'
+    ] satisfies (string | null)[];
     const parameterNames = ["game"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -232,11 +231,11 @@ export interface HitOptions {
 export function hit(options: HitOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`,
-        `${packageAddress}::single_player_blackjack::HouseData`,
-        `${packageAddress}::single_player_blackjack::HitRequest`,
-        '0x0000000000000000000000000000000000000000000000000000000000000002::random::Random'
-    ] satisfies string[];
+        null,
+        null,
+        null,
+        '0x2::random::Random'
+    ] satisfies (string | null)[];
     const parameterNames = ["game", "houseData", "hitRequest"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -272,11 +271,11 @@ export interface StandOptions {
 export function stand(options: StandOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`,
-        `${packageAddress}::single_player_blackjack::HouseData`,
-        `${packageAddress}::single_player_blackjack::StandRequest`,
-        '0x0000000000000000000000000000000000000000000000000000000000000002::random::Random'
-    ] satisfies string[];
+        null,
+        null,
+        null,
+        '0x2::random::Random'
+    ] satisfies (string | null)[];
     const parameterNames = ["game", "houseData", "standRequest"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -303,9 +302,9 @@ export interface DoHitOptions {
 export function doHit(options: DoHitOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`,
+        null,
         'u8'
-    ] satisfies string[];
+    ] satisfies (string | null)[];
     const parameterNames = ["game", "currentPlayerSum"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -332,9 +331,9 @@ export interface DoStandOptions {
 export function doStand(options: DoStandOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`,
+        null,
         'u8'
-    ] satisfies string[];
+    ] satisfies (string | null)[];
     const parameterNames = ["game", "currentPlayerSum"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -356,8 +355,8 @@ export interface BalanceOptions {
 export function balance(options: BalanceOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::HouseData`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["houseData"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -379,8 +378,8 @@ export interface HouseOptions {
 export function house(options: HouseOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::HouseData`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["houseData"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -402,8 +401,8 @@ export interface PublicKeyOptions {
 export function publicKey(options: PublicKeyOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::HouseData`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["houseData"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -425,8 +424,8 @@ export interface UsedCardsOptions {
 export function usedCards(options: UsedCardsOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["game"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -448,8 +447,8 @@ export interface PlayerOptions {
 export function player(options: PlayerOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["game"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -470,8 +469,8 @@ export interface PlayerCardsOptions {
 export function playerCards(options: PlayerCardsOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["game"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -492,8 +491,8 @@ export interface PlayerSumOptions {
 export function playerSum(options: PlayerSumOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["game"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -514,8 +513,8 @@ export interface DealerCardsOptions {
 export function dealerCards(options: DealerCardsOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["game"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -536,8 +535,8 @@ export interface DealerSumOptions {
 export function dealerSum(options: DealerSumOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["game"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -558,8 +557,8 @@ export interface StatusOptions {
 export function status(options: StatusOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["game"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -580,8 +579,8 @@ export interface TotalStakeOptions {
 export function totalStake(options: TotalStakeOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::Game`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["game"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -602,8 +601,8 @@ export interface HitRequestGameIdOptions {
 export function hitRequestGameId(options: HitRequestGameIdOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::HitRequest`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["hitRequest"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -624,8 +623,8 @@ export interface HitRequestCurrentPlayerSumOptions {
 export function hitRequestCurrentPlayerSum(options: HitRequestCurrentPlayerSumOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::HitRequest`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["hitRequest"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -646,8 +645,8 @@ export interface StandRequestGameIdOptions {
 export function standRequestGameId(options: StandRequestGameIdOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::StandRequest`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["standRequest"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,
@@ -668,8 +667,8 @@ export interface StandRequestCurrentPlayerSumOptions {
 export function standRequestCurrentPlayerSum(options: StandRequestCurrentPlayerSumOptions) {
     const packageAddress = options.package ?? '@local-pkg/blackjack';
     const argumentsTypes = [
-        `${packageAddress}::single_player_blackjack::StandRequest`
-    ] satisfies string[];
+        null
+    ] satisfies (string | null)[];
     const parameterNames = ["standRequest"];
     return (tx: Transaction) => tx.moveCall({
         package: packageAddress,

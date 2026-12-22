@@ -2,7 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { UserProfileMenu } from "../general/UserProfileMenu";
 import { Balance } from "../general/Balance";
-import {useCurrentAccount} from "@mysten/dapp-kit";
+import {useCurrentAccount} from "@mysten/dapp-kit-react";
 
 export const TopNavbar = () => {
   const currentAccount = useCurrentAccount();

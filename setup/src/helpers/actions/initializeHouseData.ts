@@ -1,4 +1,4 @@
-import { SuiClient, SuiObjectChangeCreated } from "@mysten/sui/client";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
 import { getKeypair } from "../keypair/getKeyPair";
 import {
@@ -7,9 +7,11 @@ import {
   ADMIN_SECRET_KEY,
 } from "../../config";
 import { MIST_PER_SUI } from "@mysten/sui/utils";
+import { executeTransaction } from "../general/executeTransaction";
+import { getCreatedObjectId } from "../general/getCreatedObjectId";
 
 interface InitializeHouseBalanceProps {
-  suiClient: SuiClient;
+  suiClient: SuiGrpcClient;
 }
 
 export const initializeHouseData = async ({
@@ -34,36 +36,21 @@ export const initializeHouseData = async ({
     ],
   });
 
-  return suiClient
-    .signAndExecuteTransaction({
-      signer: getKeypair(ADMIN_SECRET_KEY!),
-      transaction: tx,
-      requestType: "WaitForLocalExecution",
-      options: {
-        showObjectChanges: true,
-        showEffects: true,
-      },
-    })
+  return executeTransaction({
+    suiClient,
+    signer: getKeypair(ADMIN_SECRET_KEY!),
+    transaction: tx,
+  })
     .then((resp) => {
-      const status = resp?.effects?.status.status;
-      console.log("executed! status = ", status);
-      if (status !== "success") {
+      const houseDataId = getCreatedObjectId(
+        resp,
+        "single_player_blackjack::HouseData"
+      );
+      if (!houseDataId) {
         throw new Error("HouseData not created");
       }
-      if (status === "success") {
-        const createdObjects = resp.objectChanges?.filter(
-          ({ type }) => type === "created"
-        ) as SuiObjectChangeCreated[];
-        const createdHouseData = createdObjects.find(({ objectType }) =>
-          objectType.endsWith("single_player_blackjack::HouseData")
-        );
-        if (!createdHouseData) {
-          throw new Error("HouseData not created");
-        }
-        const { objectId: houseDataId } = createdHouseData;
-        console.log({ houseDataId });
-        return houseDataId;
-      }
+      console.log({ houseDataId });
+      return houseDataId;
     })
     .catch((err) => {
       console.error("Error = ", err);

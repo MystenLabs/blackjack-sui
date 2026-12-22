@@ -18,7 +18,7 @@ import Link from "next/link";
 import { getSuiExplorerLink } from "@/helpers/getSuiExplorerLink";
 import { formatString } from "@/helpers/formatString";
 import useWalletSession from "@/hooks/useWalletSession";
-import { useCurrentAccount, useDisconnectWallet  } from "@mysten/dapp-kit";
+import { useCurrentAccount, useDAppKit } from "@mysten/dapp-kit-react";
 
 interface EnokiJwtPayload extends JwtPayload {
   picture?: string;
@@ -29,7 +29,7 @@ interface EnokiJwtPayload extends JwtPayload {
 
 export const UserProfileMenu = () => {
   const { jwt } = useWalletSession();
-  const { mutateAsync: disconnectWallet } = useDisconnectWallet()
+  const dAppKit = useDAppKit();
   const currentAccount = useCurrentAccount();
 
   const decodedJWT = useMemo(() => jwt ? jwtDecode<EnokiJwtPayload>(jwt) : null, [jwt]);
@@ -85,7 +85,7 @@ export const UserProfileMenu = () => {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuItem
-          onClick={() => disconnectWallet()}
+          onClick={() => dAppKit.disconnectWallet()}
           className="flex items-center justify-between w-full"
         >
           <div>Log out</div>

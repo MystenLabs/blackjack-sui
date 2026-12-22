@@ -1,13 +1,16 @@
 import { useCallback, useState } from "react";
-import { coinWithBalance, Transaction } from "@mysten/sui/transactions";
-import { SuiObjectChangeCreated } from "@mysten/sui/client";
+import { Transaction } from "@mysten/sui/transactions";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { MIST_PER_SUI } from "@mysten/sui/utils";
 import { placeBetAndCreateGame } from '@/__generated__/blackjack/single_player_blackjack';
 import useSponsoredTransaction from "@/hooks/useSponsoredTransaction";
-import { useCurrentAccount } from "@mysten/dapp-kit";
+import { useCurrentAccount } from "@mysten/dapp-kit-react";
+import { getCreatedObjectId } from "@/helpers/getCreatedObjectId";
 import { useBalance } from "@/contexts/BalanceContext";
+import { useSui } from "./useSui";
+
+const BET_AMOUNT = BigInt(0.2 * Number(MIST_PER_SUI));
 
 interface HandleCreateGameSuccessResponse {
   gameId: string;
@@ -16,6 +19,7 @@ interface HandleCreateGameSuccessResponse {
 
 export const useCreateBlackjackGame = () => {
   const currentAccount = useCurrentAccount();
+  const { suiClient } = useSui();
   const { sponsorAndSignTransaction } = useSponsoredTransaction();
   const [isCreateGameLoading, setIsCreateGameLoading] = useState(false);
   const [isInitialDealLoading, setIsInitialDealLoading] = useState(false);
@@ -32,42 +36,48 @@ export const useCreateBlackjackGame = () => {
       const tx = new Transaction();
       tx.setSender(currentAccount.address)
 
-      const betAmountCoin = coinWithBalance({ balance: BigInt(0.2 * Number(MIST_PER_SUI)), useGasCoin: false })(tx);
-      tx.add(
-          placeBetAndCreateGame({
-            arguments: [
-              betAmountCoin,
-              tx.object(process.env.NEXT_PUBLIC_HOUSE_DATA_ID!),
-            ],
-          }),
-      );
-
-      return sponsorAndSignTransaction(tx)
-          .then((resp) => {
-            const status = resp?.effects?.status.status;
-            if (status !== "success") {
-              console.log(resp.effects);
-              throw new Error("Game not created");
-            }
-            const createdObjects = resp.objectChanges?.filter(
-                ({ type }) => type === "created"
-            ) as SuiObjectChangeCreated[];
-            const createdGame = createdObjects.find(({ objectType }) =>
-                objectType.endsWith("single_player_blackjack::Game")
+      // In SDK 3, `coinWithBalance` can add `0x2::coin` Move calls that the sponsor does not allow.
+      // `MergeCoins` and `SplitCoins` are not Move calls, so the sponsor accepts them.
+      return suiClient
+          .listCoins({ owner: currentAccount.address })
+          .then(({ objects: coins }) => {
+            const [betSource, ...otherCoins] = coins.map(({ objectId }) =>
+                tx.object(objectId)
             );
-            if (!createdGame) {
+            if (!betSource) {
+              throw new Error("The player has no SUI coin");
+            }
+            if (otherCoins.length > 0) {
+              tx.mergeCoins(betSource, otherCoins);
+            }
+            const [betAmountCoin] = tx.splitCoins(betSource, [BET_AMOUNT]);
+            tx.add(
+                placeBetAndCreateGame({
+                  arguments: [
+                    betAmountCoin,
+                    tx.object(process.env.NEXT_PUBLIC_HOUSE_DATA_ID!),
+                  ],
+                }),
+            );
+            return sponsorAndSignTransaction(tx);
+          })
+          .then((resp) => {
+            const objectId = getCreatedObjectId(
+                resp,
+                "single_player_blackjack::Game"
+            );
+            if (!objectId) {
               throw new Error("Game not created");
             }
-            const { objectId } = createdGame;
             console.log("Created game id:", objectId);
             handleRefreshBalance();
-            reFetchGame(objectId, resp.effects?.transactionDigest!);
+            reFetchGame(objectId, resp.digest);
             setIsCreateGameLoading(false);
             setIsInitialDealLoading(true);
             toast.success("Game created!");
             return makeInitialDealRequest({
               gameId: objectId,
-              txDigest: resp.effects?.transactionDigest!,
+              txDigest: resp.digest,
             });
           })
           .catch((err) => {
@@ -77,7 +87,7 @@ export const useCreateBlackjackGame = () => {
             return null;
           });
     },
-    [currentAccount, sponsorAndSignTransaction, handleRefreshBalance]
+    [currentAccount, suiClient, sponsorAndSignTransaction, handleRefreshBalance]
   );
 
   // Passes the txDigest from the game creation tx to the API

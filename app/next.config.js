@@ -9,6 +9,11 @@ const withPWA = require("next-pwa")({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // By default, `next dev` writes an AGENTS.md file. This repository does not use one.
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   typescript: {
     ignoreBuildErrors: true,
   },

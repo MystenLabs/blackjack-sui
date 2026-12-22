@@ -1,11 +1,11 @@
 import { Transaction } from "@mysten/sui/transactions";
-import { SuiObjectChangeCreated } from "@mysten/sui/client";
 import { useCallback, useState } from "react";
 import { GameOnChain } from "@/types/GameOnChain";
 import toast from "react-hot-toast";
 import axios from "axios";
 import { doHit, doStand } from "@/__generated__/blackjack/single_player_blackjack";
 import useSponsoredTransaction from "@/hooks/useSponsoredTransaction";
+import { getCreatedObjectId } from "@/helpers/getCreatedObjectId";
 
 interface HandleHitOrStandProps {
   move: "hit" | "stand";
@@ -62,38 +62,26 @@ export const useMakeMoveInBlackjackGame = () => {
 
         const transactionResult = await sponsorAndSignTransaction(tx);
 
-        if (transactionResult.effects?.status?.status !== "success") {
-          throw new Error("Transaction failed");
-        }
-
-        // Extract created objects
-        const createdObjects = transactionResult.objectChanges?.filter(
-          ({ type }) => type === "created"
-        ) as SuiObjectChangeCreated[];
-
-        const hitOrStandRequest = createdObjects.find(
-          ({ objectType }) =>
-            objectType.endsWith(`${move
-                .slice(0, 1)
-                .toUpperCase()
-                .concat(move.slice(1))}Request`),
+        const requestObjectId = getCreatedObjectId(
+          transactionResult,
+          `${move.slice(0, 1).toUpperCase().concat(move.slice(1))}Request`
         );
-        if (!hitOrStandRequest) {
+        if (!requestObjectId) {
           throw new Error(
             `No ${move}Request found in the admin's owned objects`
           );
         }
 
         console.log({
-          [`${move}RequestId`]: hitOrStandRequest?.objectId,
+          [`${move}RequestId`]: requestObjectId,
         });
 
         // Success handler
         return onRequestMoveSuccess({
           move,
           gameId,
-          requestObjectId: hitOrStandRequest?.objectId!,
-          txDigest: transactionResult.effects?.transactionDigest!,
+          requestObjectId,
+          txDigest: transactionResult.digest,
         });
       } catch (err) {
         console.error(err);

@@ -1,19 +1,17 @@
-import { SuiClient, SuiMoveObject } from "@mysten/sui/client";
-import { GameOnChain } from "../../types/GameOnChain";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
+import { Game, GameOnChain } from "../../types/GameOnChain";
 
 interface GetGameObjectProps {
-  suiClient: SuiClient;
+  suiClient: SuiGrpcClient;
   gameId: string;
 }
 export const getGameObject = async ({
   suiClient,
   gameId,
 }: GetGameObjectProps): Promise<GameOnChain> => {
-  const res = await suiClient.getObject({
-    id: gameId,
-    options: { showContent: true },
+  const { object } = await suiClient.getObject({
+    objectId: gameId,
+    include: { content: true },
   });
-  const gameObject = res?.data?.content as SuiMoveObject;
-  const { fields } = gameObject;
-  return fields as unknown as GameOnChain;
+  return Game.parse(object.content);
 };

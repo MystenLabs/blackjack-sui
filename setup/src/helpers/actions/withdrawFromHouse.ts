@@ -1,10 +1,11 @@
-import { SuiClient } from "@mysten/sui/client";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { Transaction } from "@mysten/sui/transactions";
 import { PACKAGE_ADDRESS } from "../../config";
 import { getKeypair } from "../keypair/getKeyPair";
+import { executeTransaction } from "../general/executeTransaction";
 
 interface DrawFromHouse {
-  suiClient: SuiClient;
+  suiClient: SuiGrpcClient;
   houseDataId: string;
   adminSecretKey: string;
 }
@@ -21,21 +22,12 @@ export const withdrawFromHouse = async ({
     arguments: [tx.object(houseDataId)],
   });
 
-  return suiClient
-    .signAndExecuteTransaction({
-      signer: getKeypair(adminSecretKey),
-      transaction: tx,
-      requestType: "WaitForLocalExecution",
-      options: {
-        showObjectChanges: true,
-        showEffects: true,
-      },
-    })
-    .then((resp) => {
-      const status = resp?.effects?.status.status;
-      if (status !== "success") {
-        throw new Error("Could not withdraw from house");
-      }
+  return executeTransaction({
+    suiClient,
+    signer: getKeypair(adminSecretKey),
+    transaction: tx,
+  })
+    .then(() => {
       console.log("Withdrawn from house successfully");
     })
     .catch((err) => {

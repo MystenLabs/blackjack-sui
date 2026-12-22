@@ -2,12 +2,13 @@ import { useCallback } from "react";
 import { toBase64 } from "@mysten/sui/utils";
 import { Transaction } from "@mysten/sui/transactions";
 import { useSui } from "./useSui";
-import { useCurrentAccount, useSignTransaction } from '@mysten/dapp-kit';
+import { useCurrentAccount, useDAppKit } from '@mysten/dapp-kit-react';
+import { getSuccessfulTransaction } from "@/helpers/getSuccessfulTransaction";
 
 export default function useSponsoredTransaction() {
 	const { suiClient } = useSui();
 	const currentAccount = useCurrentAccount();
-	const { mutateAsync: signTransaction } = useSignTransaction();
+	const dAppKit = useDAppKit();
 
 	const sponsorAndSignTransaction = useCallback(async (tx: Transaction) => {
 		if (!currentAccount) {
@@ -35,7 +36,7 @@ export default function useSponsoredTransaction() {
 		const { bytes: sponsoredBytes, digest: sponsoredDigest } = await sponsorResponse.json();
 
 		// 3) Sign the sponsored TxBytes
-		const { signature } = await signTransaction({
+		const { signature } = await dAppKit.signTransaction({
 			transaction: sponsoredBytes,
 		});
 
@@ -54,22 +55,15 @@ export default function useSponsoredTransaction() {
 			digest: string;
 		};
 
-		await suiClient.waitForTransaction({
-			digest: executedDigest,
-			timeout: 10_000,
-		});
-
-		return suiClient
-			.getTransactionBlock({
+		return getSuccessfulTransaction(
+			await suiClient.waitForTransaction({
 				digest: executedDigest,
-				options: {
-					showEffects: true,
-					showObjectChanges: true,
-					showEvents: true,
-				},
-			});
+				timeout: 10_000,
+				include: { effects: true, objectTypes: true },
+			})
+		);
 
-	}, [currentAccount, signTransaction, suiClient]);
+	}, [currentAccount, dAppKit, suiClient]);
 
 	return {
 		sponsorAndSignTransaction,

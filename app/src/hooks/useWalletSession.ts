@@ -1,22 +1,15 @@
-import {useCurrentWallet, useWallets} from "@mysten/dapp-kit";
-import {AuthProvider, EnokiWallet, getSession, isEnokiWallet} from "@mysten/enoki";
+import {useWallets} from "@mysten/dapp-kit-react";
+import {getSession, isGoogleWallet} from "@mysten/enoki";
 import {useEffect, useState} from "react";
 
 export default function useWalletSession() {
-	const currentAccount = useCurrentWallet()
-	const wallets = useWallets().filter(isEnokiWallet);
+	const googleWallet = useWallets().find(isGoogleWallet);
 	const [jwt, setJwt] = useState<string | null>(null);
 
+	// This effect has no dependency list on purpose. After a new sign-in, the wallet
+	// stores the new token after it tells its listeners, so a list can keep the old token.
 	useEffect(() => {
 		(async () => {
-			const walletsByProvider = wallets.reduce<
-				Map<AuthProvider, EnokiWallet>
-			>((map, wallet) => {
-				map.set(wallet.provider, wallet);
-				return map;
-			}, new Map<AuthProvider, EnokiWallet>());
-
-			const googleWallet = walletsByProvider.get("google");
 			if (!googleWallet) {
 				throw new Error('Google wallet provider is not available');
 			}
@@ -26,7 +19,7 @@ export default function useWalletSession() {
 				setJwt(session.jwt);
 			}
 		})();
-	}, [wallets, currentAccount]);
+	});
 
 	return {
 		jwt,
