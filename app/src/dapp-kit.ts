@@ -16,6 +16,9 @@ export const dAppKit = createDAppKit({
           providers: {
             google: {
               clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
+              // The profile menu shows the name, the email, and the picture from the token.
+              // Google adds them only for these scopes. Enoki adds `openid` itself.
+              extraParams: { scope: "email profile" },
             },
           },
         }),
